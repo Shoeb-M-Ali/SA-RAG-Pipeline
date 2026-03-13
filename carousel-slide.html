@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SA-RAG-Pipeline — Carousel Slide</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    width: 1080px;
+    height: 1080px;
+    overflow: hidden;
+    background: #0A0E1A;
+    font-family: 'Inter', sans-serif;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .slide {
+    width: 1080px;
+    height: 1080px;
+    background: linear-gradient(145deg, #0A0E1A 0%, #0D1B2A 50%, #091422 100%);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    padding: 64px;
+    overflow: hidden;
+  }
+
+  /* Background grid */
+  .slide::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(88,166,255,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(88,166,255,0.04) 1px, transparent 1px);
+    background-size: 60px 60px;
+    pointer-events: none;
+  }
+
+  /* Glow orbs */
+  .orb-1 {
+    position: absolute;
+    width: 480px;
+    height: 480px;
+    background: radial-gradient(circle, rgba(88,166,255,0.10) 0%, transparent 70%);
+    top: -120px;
+    right: -80px;
+    border-radius: 50%;
+  }
+  .orb-2 {
+    position: absolute;
+    width: 360px;
+    height: 360px;
+    background: radial-gradient(circle, rgba(63,185,80,0.08) 0%, transparent 70%);
+    bottom: -60px;
+    left: -60px;
+    border-radius: 50%;
+  }
+
+  /* Top bar */
+  .top-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 44px;
+    position: relative;
+    z-index: 2;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .brand-dot {
+    width: 10px;
+    height: 10px;
+    background: #58A6FF;
+    border-radius: 50%;
+    box-shadow: 0 0 12px rgba(88,166,255,0.8);
+  }
+
+  .brand-name {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    font-weight: 500;
+    color: #58A6FF;
+    letter-spacing: 0.08em;
+  }
+
+  .badge-free {
+    background: rgba(63,185,80,0.12);
+    border: 1px solid rgba(63,185,80,0.35);
+    color: #3FB950;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 5px 14px;
+    border-radius: 20px;
+  }
+
+  /* Hero section */
+  .hero {
+    position: relative;
+    z-index: 2;
+    margin-bottom: 40px;
+  }
+
+  .eyebrow {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.20em;
+    text-transform: uppercase;
+    color: #58A6FF;
+    margin-bottom: 14px;
+    opacity: 0.9;
+  }
+
+  .headline {
+    font-size: 52px;
+    font-weight: 800;
+    line-height: 1.1;
+    color: #E6EDF3;
+    margin-bottom: 16px;
+    letter-spacing: -0.02em;
+  }
+
+  .headline span {
+    background: linear-gradient(90deg, #58A6FF, #79C0FF);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .sub-headline {
+    font-size: 17px;
+    font-weight: 400;
+    color: #8B949E;
+    line-height: 1.55;
+    max-width: 680px;
+  }
+
+  /* Pipeline flow */
+  .pipeline {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    margin-bottom: 40px;
+    position: relative;
+    z-index: 2;
+  }
+
+  .pipe-node {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .pipe-box {
+    background: rgba(88,166,255,0.08);
+    border: 1px solid rgba(88,166,255,0.22);
+    border-radius: 10px;
+    padding: 12px 18px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    font-weight: 500;
+    color: #C9D1D9;
+    white-space: nowrap;
+  }
+
+  .pipe-label {
+    font-size: 10px;
+    color: #6E7681;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    text-align: center;
+  }
+
+  .pipe-arrow {
+    display: flex;
+    align-items: center;
+    padding: 0 6px;
+    padding-bottom: 22px;
+  }
+
+  .pipe-arrow svg {
+    opacity: 0.4;
+  }
+
+  /* Tech stack */
+  .stack-row {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 44px;
+    position: relative;
+    z-index: 2;
+    flex-wrap: wrap;
+  }
+
+  .stack-pill {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.10);
+    border-radius: 6px;
+    padding: 6px 14px;
+    font-size: 12px;
+    font-weight: 500;
+    color: #8B949E;
+    font-family: 'JetBrains Mono', monospace;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .stack-pill .dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+  }
+
+  .dot-blue  { background: #58A6FF; }
+  .dot-green { background: #3FB950; }
+  .dot-orange{ background: #D29922; }
+  .dot-purple{ background: #BC8CFF; }
+  .dot-teal  { background: #39D3BB; }
+
+  /* Divider */
+  .divider {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(88,166,255,0.25), transparent);
+    margin-bottom: 36px;
+    position: relative;
+    z-index: 2;
+  }
+
+  /* Quote / Tagline */
+  .tagline-block {
+    position: relative;
+    z-index: 2;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .quote-mark {
+    font-size: 72px;
+    line-height: 0.6;
+    color: rgba(88,166,255,0.25);
+    font-family: Georgia, serif;
+    margin-bottom: 12px;
+    display: block;
+  }
+
+  .tagline-text {
+    font-size: 19px;
+    font-weight: 500;
+    line-height: 1.65;
+    color: #C9D1D9;
+    max-width: 880px;
+  }
+
+  .tagline-text .highlight {
+    color: #58A6FF;
+    font-weight: 600;
+  }
+
+  .tagline-text .highlight-green {
+    color: #3FB950;
+    font-weight: 600;
+  }
+
+  /* Bottom bar */
+  .bottom-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 32px;
+    position: relative;
+    z-index: 2;
+  }
+
+  .author {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .author-name {
+    font-size: 13px;
+    font-weight: 600;
+    color: #E6EDF3;
+  }
+
+  .author-title {
+    font-size: 11px;
+    color: #6E7681;
+    font-weight: 400;
+  }
+
+  .github-link {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: #58A6FF;
+    background: rgba(88,166,255,0.08);
+    border: 1px solid rgba(88,166,255,0.22);
+    padding: 8px 16px;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .slide-counter {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: #6E7681;
+  }
+</style>
+</head>
+<body>
+<div class="slide">
+
+  <div class="orb-1"></div>
+  <div class="orb-2"></div>
+
+  <!-- Top bar -->
+  <div class="top-bar">
+    <div class="brand">
+      <div class="brand-dot"></div>
+      <span class="brand-name">SA-RAG-Pipeline</span>
+    </div>
+    <div class="badge-free">100% Free &nbsp;·&nbsp; 100% Local &nbsp;·&nbsp; 0 API Costs</div>
+  </div>
+
+  <!-- Hero -->
+  <div class="hero">
+    <div class="eyebrow">Enterprise AI &nbsp;·&nbsp; Open Source &nbsp;·&nbsp; Private by Design</div>
+    <div class="headline">Your Documents.<br><span>Your Private GPT.</span></div>
+    <div class="sub-headline">
+      Upload any PDF. Ask in plain English. Get answers with sources — all running locally on your machine. No cloud. No subscriptions. No data leaving your environment.
+    </div>
+  </div>
+
+  <!-- Pipeline flow -->
+  <div class="pipeline">
+    <div class="pipe-node">
+      <div class="pipe-box">📄 PDF Upload</div>
+      <div class="pipe-label">Any Document</div>
+    </div>
+    <div class="pipe-arrow">
+      <svg width="28" height="16" viewBox="0 0 28 16"><path d="M0 8h22M16 2l8 6-8 6" stroke="#58A6FF" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+    <div class="pipe-node">
+      <div class="pipe-box">✂️ Chunk &amp; Embed</div>
+      <div class="pipe-label">mxbai-embed-large</div>
+    </div>
+    <div class="pipe-arrow">
+      <svg width="28" height="16" viewBox="0 0 28 16"><path d="M0 8h22M16 2l8 6-8 6" stroke="#58A6FF" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+    <div class="pipe-node">
+      <div class="pipe-box">🗄️ Chroma DB</div>
+      <div class="pipe-label">Vector Store</div>
+    </div>
+    <div class="pipe-arrow">
+      <svg width="28" height="16" viewBox="0 0 28 16"><path d="M0 8h22M16 2l8 6-8 6" stroke="#58A6FF" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+    <div class="pipe-node">
+      <div class="pipe-box">🧠 llama3.1:8b</div>
+      <div class="pipe-label">Local LLM (Ollama)</div>
+    </div>
+    <div class="pipe-arrow">
+      <svg width="28" height="16" viewBox="0 0 28 16"><path d="M0 8h22M16 2l8 6-8 6" stroke="#3FB950" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+    <div class="pipe-node">
+      <div class="pipe-box" style="border-color:rgba(63,185,80,0.35);background:rgba(63,185,80,0.08);color:#3FB950;">✅ Answer + Sources</div>
+      <div class="pipe-label">FastAPI Response</div>
+    </div>
+  </div>
+
+  <!-- Tech stack pills -->
+  <div class="stack-row">
+    <div class="stack-pill"><span class="dot dot-blue"></span>FastAPI</div>
+    <div class="stack-pill"><span class="dot dot-purple"></span>Ollama</div>
+    <div class="stack-pill"><span class="dot dot-orange"></span>ChromaDB</div>
+    <div class="stack-pill"><span class="dot dot-teal"></span>llama3.1:8b</div>
+    <div class="stack-pill"><span class="dot dot-green"></span>mxbai-embed-large</div>
+    <div class="stack-pill"><span class="dot dot-blue"></span>Python 3.11+</div>
+    <div class="stack-pill" style="color:#8B949E;">pypdf &nbsp;/&nbsp; uvicorn &nbsp;/&nbsp; SQLite</div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- Tagline -->
+  <div class="tagline-block">
+    <span class="quote-mark">"</span>
+    <div class="tagline-text">
+      Built at the intersection of <span class="highlight">21 years of enterprise architecture</span> and the belief that
+      AI's greatest ROI isn't in the boardroom — it's in every
+      <span class="highlight-green">monotonous, manual, mission-critical process</span>
+      that a real person is still doing by hand today.
+    </div>
+  </div>
+
+  <!-- Bottom bar -->
+  <div class="bottom-bar">
+    <div class="author">
+      <div class="author-name">Shoeb M. Ali</div>
+      <div class="author-title">Enterprise Architect &nbsp;·&nbsp; AI Practitioner</div>
+    </div>
+    <div class="github-link">
+      ⎇ &nbsp;github.com/Shoeb-M-Ali/SA-RAG-Pipeline
+    </div>
+    <div class="slide-counter">01 / 01</div>
+  </div>
+
+</div>
+</body>
+</html>
